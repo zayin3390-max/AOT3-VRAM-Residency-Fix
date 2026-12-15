@@ -2,9 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Nexus Mods #81](https://www.nexusmods.com/attackontitan3/mods/81) · [Build notes and SHA-256 hashes](Source/BUILD.txt)
 
-**v8.0.0 · Experimental · Windows x64 · Steam build 26917873 only**
+**Experimental · Windows x64 · Steam build 26917873 only**
 
-This patch targets a specific problem in *Attack on Titan 3*. The game runs smoothly at first, then stays at a low frame rate after loading another area. When the game creates certain Direct3D 12 memory heaps, v8 raises their residency priority to help keep them in local video memory.
+This patch targets persistent frame rate drops after loading a new area in *Attack on Titan 3*. It raises the residency priority of selected Direct3D 12 memory heaps at creation to help keep resources in local video memory.
 
 This repository contains the source code and build instructions. It includes no compiled patcher, game executable or third-party mod files. Nexus Mods placed the original download in quarantine during automated checks. The author submitted the source and build instructions for manual review. Check the [original file page](https://www.nexusmods.com/attackontitan3/mods/81?tab=files) for the current status.
 
@@ -12,7 +12,7 @@ This repository contains the source code and build instructions. It includes no 
 
 - You need Windows x64 with .NET Framework 4.5 or later and the C# compiler shown below.
 - The patcher accepts the stock `AOT3.exe` and one recognized FGToggle variant. It preserves that fix if present. Check the [exact hashes](Source/BUILD.txt) before use. Other game builds and unknown executable edits are rejected.
-- Applying v8 modifies `AOT3.exe` and invalidates its original signature. The patcher is unsigned. Online compatibility is untested. Keep the verified backup next to the game.
+- Applying the patch modifies `AOT3.exe` and invalidates its original signature. The patcher is unsigned. Online compatibility is untested. Keep the verified backup next to the game.
 
 ## Build locally
 
@@ -30,15 +30,13 @@ The command creates `Source\AOT3-VRAM-Fix.exe`. It leaves the game untouched. Co
 
 1. Close the game and let Steam finish updating. In Steam, choose **Manage → Browse local files**. Allow about 150 MiB of free space on the game drive.
 2. Run the patcher you built. Choose **Browse** and select `AOT3.exe`. Selecting the file only checks it.
-3. Choose **Apply v8**, confirm the path and wait for verification. Keep the resulting `.bak` beside `AOT3.exe`. Launch the game through Steam.
+3. Check the path, apply the patch and wait for verification. Keep the resulting `.bak` beside `AOT3.exe`. Launch the game through Steam.
 
 To undo the patch, close the game, select the same executable and choose **Restore backup**. Restoration requires a matching backup. Steam updates and file verification may overwrite local changes.
 
-## What v8 changes
+## How it works
 
 The patch covers the initial streaming heap, matching expansion heaps and selected 256 MiB buffer and texture heaps. It leaves the streaming pool size, graphics settings and frame cap unchanged. Windows still controls residency. Giving these heaps higher priority may displace other resources.
-
-During one RTX 5080 session with FGToggle installed and Frame Generation disabled, v8 showed no recorded process memory demotion across three loads. An earlier v7 session showed demotion after the second load. This short comparison cannot establish a performance gain over the stock game. The stock executable path was tested offline for patching and restoration only.
 
 ## Review the code
 
