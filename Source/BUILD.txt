@@ -1,0 +1,49 @@
+AOT3 VRAM Residency Fix 8.0.0  |  Source notes
+
+To build locally on Windows, open Command Prompt (cmd.exe) in this Source
+folder. The following single command writes a new executable to Source.
+It does not run the result or access the game.
+
+"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize+ /platform:x64 /codepage:65001 /target:winexe /win32manifest:App.manifest /out:AOT3-VRAM-Fix.exe App.cs Files.cs Residency.cs
+
+This build uses the .NET Framework C# compiler (C# 5 or later). File hashes
+of recompilations can differ due to compiler versions, timestamps and IDs.
+The application requests the current user's privileges. No administrator
+request is built in. Selecting a file does not install or restore anything.
+
+App.cs            Bilingual Windows Forms UI and explicit confirmation.
+Files.cs          File checks, backup, replacement and restore.
+Residency.cs      Build-specific new bytes, checksums and SHA-256 allowlist.
+Priority.asm      Reference for the ordinary-heap helper embedded in
+                  Residency.cs. No assembler or extra DLL is required.
+App.manifest      Runs as the current user with system DPI awareness.
+
+The tool reads the selected file and checks its full SHA-256 before applying
+the changes. It also checks the adjacent Steam manifest when present in a
+standard library. It checks the staged output before replacing AOT3.exe
+and verifies the installed file. It never overwrites an existing backup.
+Changing the hash list alone is not a valid port to another game build.
+
+Only 165 bytes differ between each supported input and its output. This
+includes PE header and checksum changes. The tool never writes the
+FGToggle region. The stock path and the FGToggle path produce distinct
+images and use separate backups in the selected game directory.
+
+Hashes of the 68,943,792-byte game files (SHA-256)
+
+Stock input
+7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13
+Stock + v8
+4a2fd3b019f6edc6d0cc3addd41ec6ec124bd49d75d98ffd9e6d92b4533d0d6b
+Backup name    AOT3.VRAM-v8.26917873.stock.bak
+
+Recognized FGToggle input
+786fa7a8e06695aa53bacbd7c336e0fa9c24962adaa2d62c4b8db0cc4cfc1693
+FGToggle + v8
+87e2ae115ae1b0f9465999d3485d16e9a34f1882426f7c4e4bc0aa6b6fce792e
+Backup name    AOT3.VRAM-v8.26917873.FGToggle.bak
+
+Distributed AOT3-VRAM-Fix.exe (SHA-256)
+ae313777df3bee49b81ef4be91d1b1c94f1dcb10cddee1556663b9f3f58b0aff
+
+No game or third-party mod files are included.

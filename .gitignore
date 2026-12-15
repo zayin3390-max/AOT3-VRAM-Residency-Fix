@@ -1,0 +1,12 @@
+*.exe
+*.dll
+*.pdb
+*.bak
+*.tmp
+*.zip
+*.etl
+*.dmp
+*.user
+.vs/
+bin/
+obj/
